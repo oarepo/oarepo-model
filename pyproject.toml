@@ -8,15 +8,15 @@ authors = [
 ]
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "oarepo-runtime>=8.0.0,<9.0.0",
+    "oarepo-runtime>=9.0.0a1,<10.0.0",
     "graphlib",
-    "oarepo[rdm,tests]>=14.0.0,<15.0.0",
+    "oarepo>=15.0.0b10.dev0,<16",
     "deepmerge>=2.0",
     "dotenv>=0.9.9",
     "marshmallow-i18n-messages>=0.1.0",
     "wrapt",
     # invenio dependencies
-    "invenio-rdm-records>=32.0.1,<33.0.0",
+    "invenio-rdm-records>=38.0.0,<39.0.0",
     # geojson manipulation
     "shapely>=2.0.0",
     "geopy>=2.5.0",
@@ -36,12 +36,8 @@ dev = [
     "oarepo-invenio-typing-stubs",
 ]
 tests = [
-    "pytest-invenio",
+    "oarepo[tests]>=15.0.0b10.dev0,<16",
 ]
-oarepo14=[
-    "oarepo[rdm]>=14,<15",
-]
-
 
 [project.entry-points."oarepo_model.datatypes"]
 oarepo_model = "oarepo_model.datatypes.entrypoints:DATA_TYPES"

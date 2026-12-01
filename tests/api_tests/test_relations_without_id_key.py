@@ -79,7 +79,7 @@ def test_internal_relation_without_id_key_resolves(app, internal_relation_no_id_
 
 def test_internal_relation_without_id_key_marshmallow_schema_keeps_id(app, internal_relation_no_id_key_model):
     """The relation's marshmallow schema must still accept and dump the "id" it is keyed by."""
-    schema_cls = internal_relation_no_id_key_model.proxies.current_service.schema.schema
+    schema_cls = internal_relation_no_id_key_model.proxies.current_service.schema._schema_cls
     field = schema_cls().fields["metadata"].schema.fields["primary_protein"]
 
     assert field.schema.load({"id": "p1"}) == {"id": "p1"}

@@ -126,7 +126,7 @@ def test_internal_relation_polymorphic_target_service_and_ui(
 
 def test_internal_relation_marshmallow_schema(app, internal_relation_model):
     """LazyInternalMarshmallowSchema should resolve 'keys' against the target's real fields."""
-    schema_cls = internal_relation_model.proxies.current_service.schema.schema
+    schema_cls = internal_relation_model.proxies.current_service.schema._schema_cls
     field = schema_cls().fields["metadata"].schema.fields["primary_protein"]
 
     # LazyProxiedMarshmallowSchema (see relations.py) only builds/exposes its
@@ -577,7 +577,7 @@ def test_internal_relation_nested_key_ui_model(app, internal_relation_nested_key
 
 def test_internal_relation_nested_key_marshmallow_schema(app, internal_relation_nested_key_model):
     """LazyInternalMarshmallowSchema should resolve nested 'keys' like 'provider.name'."""
-    schema_cls = internal_relation_nested_key_model.proxies.current_service.schema.schema
+    schema_cls = internal_relation_nested_key_model.proxies.current_service.schema._schema_cls
     field = schema_cls().fields["metadata"].schema.fields["primary_protein"]
 
     # Test that nested field provider.name is properly included in dump
