@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from invenio_records_resources.proxies import current_service_registry
+
 
 def test_vocabularies(
     app,
@@ -89,3 +91,39 @@ def test_vocabularies(
     facet = "metadata.language_prop.props.alpha3"
     assert record_with_vocabulary_service.search(identity_simple, facets={facet: ["eng"]}).total == 1
     assert record_with_vocabulary_service.search(identity_simple, facets={facet: ["ces"]}).total == 0
+
+
+def test_subjects_facet_labels(
+    app,
+    identity_simple,
+    empty_model,
+    vocabulary_model,
+    vocabulary_fixtures,
+    search,
+    search_clear,
+    location,
+):
+    """Subjects facet shows labels, not ids.
+
+    Subjects live in their own service/index, not in the generic vocabularies one -
+    looking them up there found nothing and the UI fell back to raw ids.
+    """
+    # the fixture loader does not refresh the subjects index
+    current_service_registry.get("subjects").record_cls.index.refresh()
+
+    service = vocabulary_model.proxies.current_service
+    for subject_id in ("ab", "hrt"):
+        service.create(
+            identity_simple,
+            {"files": {"enabled": False}, "metadata": {"subject": {"id": subject_id}}},
+        )
+    vocabulary_model.Record.index.refresh()
+
+    buckets = service.search(identity_simple).to_dict()["aggregations"]["metadata.subject"]["buckets"]
+    labels = {b["key"]: str(b["label"]) for b in buckets}
+    assert labels == {
+        # no title in the vocabulary -> falls back to the plain 'subject' string
+        "ab": "Agricultural biotechnology",
+        # localized title wins over 'subject'
+        "hrt": "Heart (title)",
+    }
