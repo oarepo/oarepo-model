@@ -6,5 +6,8 @@
 - id: hrt
   scheme: FOS
   subject: Heart
+  title:
+    cs: Srdce
+    en: Heart (title)
   props:
     classification: FOS
