@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from invenio_records_resources.proxies import current_service_registry
+
 
 def test_vocabularies(
     app,
@@ -89,3 +91,38 @@ def test_vocabularies(
     facet = "metadata.language_prop.props.alpha3"
     assert record_with_vocabulary_service.search(identity_simple, facets={facet: ["eng"]}).total == 1
     assert record_with_vocabulary_service.search(identity_simple, facets={facet: ["ces"]}).total == 0
+
+
+def test_awards_facet_labels(
+    app,
+    identity_simple,
+    empty_model,
+    vocabulary_model,
+    vocabulary_fixtures,
+    search,
+    search_clear,
+    location,
+):
+    """Awards facet shows labels, not ids (or a FacetNotFoundError).
+
+    Awards live in their own service/index, not in the generic vocabularies one -
+    looking them up there failed with "Facet awards not found".
+    """
+    # the fixture loader does not refresh the awards index
+    current_service_registry.get("awards").record_cls.index.refresh()
+
+    service = vocabulary_model.proxies.current_service
+    for award_id in ("01cwqze88::1R01HL141112-01", "01cwqze88::NO-TITLE-1"):
+        service.create(
+            identity_simple,
+            {"files": {"enabled": False}, "metadata": {"award": {"id": award_id}}},
+        )
+    vocabulary_model.Record.index.refresh()
+
+    buckets = service.search(identity_simple).to_dict()["aggregations"]["metadata.award"]["buckets"]
+    labels = {b["key"]: str(b["label"]) for b in buckets}
+    assert labels == {
+        "01cwqze88::1R01HL141112-01": "Studies of mRNA translational regulations in erythropoiesis",
+        # no title in the vocabulary -> falls back to the award number
+        "01cwqze88::NO-TITLE-1": "NO-TITLE-1",
+    }
