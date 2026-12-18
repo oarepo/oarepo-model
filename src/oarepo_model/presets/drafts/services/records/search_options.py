@@ -50,6 +50,11 @@ class DraftSearchOptionsPreset(Preset):
             facets = cast("Mapping[str, Any]", Dependency("RecordFacets"))
             facet_groups = Dependency("DraftFacetGroups")
             extra_param_interpreter_classes = Dependency("extra_param_interpreter_classes")
+            extra_sort_options = Dependency("extra_sort_options")
+
+            @property
+            def sort_options(self) -> Any:  # ty: ignore[invalid-property-type-override]
+                return {**super().sort_options, **self.extra_sort_options}
 
             @property
             def params_interpreters_cls(self) -> Any:  # ty: ignore[invalid-property-type-override]

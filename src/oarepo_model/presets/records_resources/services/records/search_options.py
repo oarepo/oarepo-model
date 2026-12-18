@@ -62,7 +62,12 @@ def resolve_params_interpreters(
 class RecordSearchOptionsPreset(Preset):
     """Preset for record search options class."""
 
-    provides = ("RecordSearchOptions", "extra_param_interpreter_classes", "FacetGroups")
+    provides = (
+        "RecordSearchOptions",
+        "extra_param_interpreter_classes",
+        "extra_sort_options",
+        "FacetGroups",
+    )
 
     @override
     def apply(
@@ -77,6 +82,11 @@ class RecordSearchOptionsPreset(Preset):
             facets = cast("Mapping[str, Any]", Dependency("RecordFacets"))
             facet_groups = Dependency("FacetGroups")
             extra_param_interpreter_classes = Dependency("extra_param_interpreter_classes")
+            extra_sort_options = Dependency("extra_sort_options")
+
+            @property
+            def sort_options(self) -> Any:  # ty: ignore[invalid-property-type-override]
+                return {**super().sort_options, **self.extra_sort_options}
 
             @property
             def params_interpreters_cls(self) -> Any:  # ty: ignore[invalid-property-type-override]
@@ -92,6 +102,7 @@ class RecordSearchOptionsPreset(Preset):
             )
 
         yield AddList("extra_param_interpreter_classes", exists_ok=True)
+        yield AddDictionary("extra_sort_options", {}, exists_ok=True)
 
         yield AddClass("RecordSearchOptions", clazz=SearchOptions)
 
