@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2025-2026 CESNET z.s.p.o
 # SPDX-License-Identifier: MIT
 
-"""Draft and record search options must run the same parameter interpreters.
+"""Draft and record search options must run the same parameter interpreters and extra sort options.
 
 The interpreters registered on `extra_param_interpreter_classes` (the geo ones by
-`GeoPreset`) are consumed by both `RecordSearchOptions` and `DraftSearchOptions`;
-draft search is the same query language as record search, so anything registered
-must be honoured by both.
+`GeoPreset`) and the sort options on `extra_sort_options` are consumed by both
+`RecordSearchOptions` and `DraftSearchOptions`; draft search is the same query
+language as record search, so anything registered must be honoured by both.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import inspect
 from oarepo_runtime.services.facets.params import GroupedFacetsParam
 
 from oarepo_model.api import model
+from oarepo_model.customizations import AddToDictionary
 from oarepo_model.presets.drafts import drafts_preset
 from oarepo_model.presets.records_resources import records_resources_preset
 from oarepo_model.presets.records_resources.services.records.params.spherical import (
@@ -23,13 +24,14 @@ from oarepo_model.presets.records_resources.services.records.params.spherical im
 )
 
 
-def _model(name: str):
+def _model(name: str, customizations=()):
     return model(
         name=name,
         version="1.0.0",
         presets=[records_resources_preset, drafts_preset],
         types=[{"Metadata": {"properties": {"title": {"type": "keyword"}}}}],
         metadata_type="Metadata",
+        customizations=list(customizations),
     )
 
 
@@ -59,3 +61,17 @@ def test_extra_interpreters_run_before_the_facets_interpreter():
     for options in (m.RecordSearchOptions(), m.DraftSearchOptions()):
         classes = options.params_interpreters_cls
         assert classes.index(GeoDistanceParam) < classes.index(GroupedFacetsParam)
+
+
+def test_extra_sort_option_is_offered_next_to_the_default_ones_in_record_and_draft_search():
+    m = _model(
+        "search_options_extra_sort",
+        [AddToDictionary("extra_sort_options", key="title", value={"title": "Title", "fields": ["metadata.title"]})],
+    )
+
+    record = m.RecordSearchOptions().sort_options
+    draft = m.DraftSearchOptions().sort_options
+
+    assert record["title"] == draft["title"] == {"title": "Title", "fields": ["metadata.title"]}
+    assert {"bestmatch", "newest", "oldest"} <= record.keys()
+    assert {"bestmatch", "updated-desc", "version"} <= draft.keys()
