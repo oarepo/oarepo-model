@@ -87,6 +87,7 @@ of the `model` function. The following customizations are available, importable 
 | `AddMetadataExport(code, name, mimetype, serializer, ...)` | Adds a serializer for metadata exports. |
 | `AddMetadataImport(code, name, mimetype, deserializer, ...)` | Adds a deserializer for metadata imports. |
 | `AddPIDRelation(name, path, keys, pid_field, ...)` | Declares a PID relation system field based on a path (supports list and nested-list relations). |
+| `AddSortOption(name, title, *fields)` | Adds a sort option to the record and draft search options (selected by `?sort=name`). |
 | `SetDefaultSearchFields(*search_fields)` | Specifies a set of default search fields for the index. |
 | `PatchIndexSettings(settings)` | Patches/modifies OpenSearch/Elasticsearch index settings. |
 | `SetIndexTotalFieldsLimit(limit)` | Sets the `index.mapping.total_fields.limit` setting. |
