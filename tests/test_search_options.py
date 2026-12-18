@@ -16,7 +16,7 @@ import inspect
 from oarepo_runtime.services.facets.params import GroupedFacetsParam
 
 from oarepo_model.api import model
-from oarepo_model.customizations import AddToDictionary
+from oarepo_model.customizations import AddSortOption
 from oarepo_model.presets.drafts import drafts_preset
 from oarepo_model.presets.records_resources import records_resources_preset
 from oarepo_model.presets.records_resources.services.records.params.spherical import (
@@ -66,7 +66,7 @@ def test_extra_interpreters_run_before_the_facets_interpreter():
 def test_extra_sort_option_is_offered_next_to_the_default_ones_in_record_and_draft_search():
     m = _model(
         "search_options_extra_sort",
-        [AddToDictionary("extra_sort_options", key="title", value={"title": "Title", "fields": ["metadata.title"]})],
+        [AddSortOption("title", "Title", "metadata.title")],
     )
 
     record = m.RecordSearchOptions().sort_options
