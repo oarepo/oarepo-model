@@ -11,7 +11,8 @@ Pass them to ``model(customizations=[...])``:
 - exports and imports - ``AddMetadataExport``, ``AddMetadataImport``
 - search - ``SetDefaultSearchFields``, ``PatchIndexSettings``,
   ``SetIndexTotalFieldsLimit``, ``SetIndexNestedFieldsLimit``, ``PatchIndexMapping``,
-  ``PatchIndexPropertyMapping``, ``AddFacetGroup``, ``AddParamInterpreterCls``
+  ``PatchIndexPropertyMapping``, ``AddFacetGroup``, ``AddParamInterpreterCls``,
+  ``AddSortOption``
 
 ``AddPIDRelation``, ``AddLazyRelation`` and ``AddInternalRelation`` are generated from
 the relation data types in the metadata; you rarely need them directly.
@@ -31,6 +32,7 @@ from .add_param_interpreter_cls import AddParamInterpreterCls
 from .add_pid_relation import AddPIDRelation
 from .add_search_fields import SetDefaultSearchFields
 from .add_service_component import AddServiceComponent
+from .add_sort_option import AddSortOption
 from .index_mapping import PatchIndexMapping, PatchIndexPropertyMapping
 from .index_settings import (
     PatchIndexSettings,
@@ -47,6 +49,7 @@ __all__ = (
     "AddPIDRelation",
     "AddParamInterpreterCls",
     "AddServiceComponent",
+    "AddSortOption",
     "PatchIndexMapping",
     "PatchIndexPropertyMapping",
     "PatchIndexSettings",
