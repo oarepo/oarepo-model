@@ -1,6 +1,6 @@
 [project]
 name = "oarepo-model"
-version = "8.0.0a1"
+version = "8.0.0a2"
 description = "Dynamic models for InvenioRDM"
 readme = "README.md"
 authors = [
