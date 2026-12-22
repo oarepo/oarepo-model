@@ -39,7 +39,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast, override
 
-from invenio_vocabularies.services.facets import VocabularyLabels
+from invenio_vocabularies.services.facets import VocabularyLabels, lazy_get_label
 
 from .base import FacetMixin
 from .relations import PIDRelation
@@ -58,6 +58,28 @@ if TYPE_CHECKING:
 #: handling, as their stored shape differs (e.g. affiliations/funders use
 #: ``name`` rather than ``title``).
 SPECIALIZED_VOCABULARY_TYPES = ("affiliations", "funders", "awards", "subjects")
+
+
+class AwardsVocabularyLabels(VocabularyLabels):
+    """Facet labels for the ``awards`` vocabulary.
+
+    Awards live in their own service and index (not in the generic
+    vocabularies one), so they must be looked up through the ``awards``
+    service. An award needs either a ``title`` or a ``number``, so the label
+    falls back to the number when there is no title.
+    """
+
+    def __init__(self, **kwargs: Any) -> None:
+        """Initialize the labels for the awards service."""
+        super().__init__("awards", service_id="awards", **kwargs)
+        # a tuple, as upstream uses: it is part of a hashed cache key (the stub's list[str] is wrong)
+        self.fields = ("id", "title", "number")  # ty: ignore[invalid-assignment]
+
+    def _vocab_to_label(self, vocab: Mapping[str, Any]) -> Any:
+        """Return the localized title, falling back to the award number."""
+        if vocab.get("title"):
+            return lazy_get_label(vocab["title"])
+        return vocab.get("number") or vocab["id"]
 
 
 class VocabularyDataType(FacetMixin, PIDRelation):
@@ -250,6 +272,9 @@ class VocabularyDataType(FacetMixin, PIDRelation):
                     service_id=vocabulary_type,
                 ),
             }
+
+        if vocabulary_type == "awards":
+            return {"value_labels": AwardsVocabularyLabels()}
 
         return {"value_labels": VocabularyLabels(vocabulary_type)}
 

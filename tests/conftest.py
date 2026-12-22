@@ -1596,6 +1596,8 @@ def extra_entry_points(
             "rdm_test_grants = tests.mock_module:create_invenio_app_rdm_access_grants_blueprint",
             "rdm_test_users = tests.mock_module:create_invenio_app_rdm_user_access_blueprint",
             "rdm_test_groups = tests.mock_module:create_invenio_app_rdm_group_access_blueprint",
+            # awards facet labels are read through the awards service, whose results build links
+            "invenio_vocabularies_awards = invenio_vocabularies.views:create_awards_blueprint_from_app",
         ],
     }
 
