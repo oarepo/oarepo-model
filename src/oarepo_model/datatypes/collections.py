@@ -610,7 +610,7 @@ class ArrayDataType(FacetMixin, DataType):
 class PermissiveSchema(marshmallow.Schema):
     """A permissive schema that allows any properties."""
 
-    class Meta:  # ty: ignore[invalid-attribute-override]
+    class Meta:  # ty: ignore[incompatible-attribute-override]
         """Meta class for PermissiveSchema."""
 
         unknown = marshmallow.INCLUDE
