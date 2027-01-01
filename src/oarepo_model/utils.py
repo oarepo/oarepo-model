@@ -23,7 +23,7 @@ from invenio_records_resources.records import Record
 from .model import FileContent, JSONContent
 
 if TYPE_CHECKING:
-    from oarepo_model.model import ModelNamespace
+    from oarepo_model.model import ModelNamespace, RuntimeRecord
 
 from oarepo_model.c3linearize import LinearizationError, mro_without_class_construction
 
@@ -283,7 +283,7 @@ def in_memory_package_name(base_name: str) -> str:
     return f"runtime_models_{base_name}"
 
 
-def import_runtime_model[R: Record = Record](model_name: str) -> ModelNamespace[R]:
+def import_runtime_model[R: Record = RuntimeRecord](model_name: str) -> ModelNamespace[R]:
     """Import a runtime model by name."""
     module = importlib.import_module(in_memory_package_name(model_name))
     return cast("ModelNamespace", module)

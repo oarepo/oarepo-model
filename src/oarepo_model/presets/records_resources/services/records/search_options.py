@@ -85,11 +85,11 @@ class RecordSearchOptionsPreset(Preset):
             extra_sort_options = Dependency("extra_sort_options")
 
             @property
-            def sort_options(self) -> Any:  # ty: ignore[invalid-property-type-override]
+            def sort_options(self) -> Any:  # ty: ignore[incompatible-property-override]
                 return {**super().sort_options, **self.extra_sort_options}
 
             @property
-            def params_interpreters_cls(self) -> Any:  # ty: ignore[invalid-property-type-override]
+            def params_interpreters_cls(self) -> Any:  # ty: ignore[incompatible-property-override]
                 return resolve_params_interpreters(
                     super().params_interpreters_cls,
                     self.extra_param_interpreter_classes,

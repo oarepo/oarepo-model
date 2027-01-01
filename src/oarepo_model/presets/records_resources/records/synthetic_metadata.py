@@ -19,8 +19,6 @@ from oarepo_model.presets import Preset
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
-    from invenio_records.api import Record
-
     from oarepo_model.builder import InvenioModelBuilder
     from oarepo_model.model import InvenioModel
 
@@ -55,12 +53,12 @@ class MetadataField(DictField):
         self.synthetic = synthetic
 
     @overload
-    def __get__(self, record: None, owner: type[Record]) -> Self: ...
+    def __get__(self, record: None, owner: type | None = None) -> Self: ...
     @overload
-    def __get__(self, record: Record, owner: type[Record]) -> MetadataProxy: ...
+    def __get__(self, record: object, owner: type | None = None) -> MetadataProxy: ...
 
     @override
-    def __get__(self, record, owner):
+    def __get__(self, record, owner=None):
         ret = super().__get__(record, owner)
         if ret is None:
             ret = {}

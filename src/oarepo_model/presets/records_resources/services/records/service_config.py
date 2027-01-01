@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     import marshmallow as ma
     from invenio_records_permissions.policies.records import RecordPermissionPolicy
     from invenio_records_resources.records.api import Record
-    from invenio_records_resources.services.records.components import ServiceComponent
+    from invenio_records_resources.services.base.components import BaseServiceComponent
     from invenio_records_resources.services.records.config import (
         RecordServiceConfig as BaseRecordServiceConfig,
     )
@@ -112,12 +112,12 @@ class RecordServiceConfigPreset(Preset):
             search_items_use_full_links: bool = False
 
             @property
-            def components(self) -> tuple[type[ServiceComponent], ...]:  # ty: ignore[invalid-property-type-override]
+            def components(self) -> tuple[type[BaseServiceComponent], ...]:  # ty: ignore[incompatible-property-override]
                 # the ComponentsOrderingMixin will take care of ordering as it is prepended to this class
                 return (
                     *super().components,
                     *cast(
-                        "list[type[ServiceComponent]]",
+                        "list[type[BaseServiceComponent]]",
                         self.get_model_dependency("record_service_components"),
                     ),
                 )
@@ -125,7 +125,7 @@ class RecordServiceConfigPreset(Preset):
             model = builder.model.name
 
             @property
-            def links_item(self) -> LinksMapping:  # ty: ignore[invalid-property-type-override]
+            def links_item(self) -> LinksMapping:
                 supercls_links: LinksMapping = getattr(super(), "links_item", {})
 
                 links = {
@@ -149,7 +149,7 @@ class RecordServiceConfigPreset(Preset):
                 return {k: v for k, v in links.items() if v is not None}
 
             @property
-            def links_search(self) -> LinksMapping:  # ty: ignore[invalid-property-type-override]
+            def links_search(self) -> LinksMapping:
                 supercls_links: LinksMapping = getattr(super(), "links_search", {})
                 links = {
                     **supercls_links,

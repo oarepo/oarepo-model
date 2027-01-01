@@ -8,17 +8,17 @@ authors = [
 ]
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "oarepo-runtime>=9.0.0a1,<10.0.0",
+    "oarepo-runtime>=9.0.0,<10.0.0",
     "graphlib",
     "oarepo>=15.0.0b10.dev0,<16",
-    "deepmerge>=2.0",
+    "deepmerge>=4.0.1",
     "dotenv>=0.9.9",
-    "marshmallow-i18n-messages>=0.1.0",
+    "marshmallow-i18n-messages>=0.4.1",
     "wrapt",
     # invenio dependencies
-    "invenio-rdm-records>=38.0.0,<39.0.0",
+    "invenio-rdm-records>=38.2.0,<39.0.0",
     # geojson manipulation
-    "shapely>=2.0.0",
+    "shapely>=2.2.0",
     "geopy>=2.5.0",
 ]
 
@@ -31,12 +31,11 @@ build-backend = "hatchling.build"
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.11.13",
+    "ruff>=0.17.8",
     "types-PyYAML",
-    "oarepo-invenio-typing-stubs",
 ]
 tests = [
-    "oarepo[tests]>=15.0.0b10.dev0,<16",
+    "pytest-oarepo>=8.0.1,<9.0.0"
 ]
 
 [project.entry-points."oarepo_model.datatypes"]

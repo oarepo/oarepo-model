@@ -18,6 +18,13 @@ from invenio_records_resources.records import Record
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from invenio_records_resources.records.systemfields import PIDField
+
+    class RuntimeRecord(Record):
+        """Typing-only view of a generated record class, with the fields added by RecordPreset."""
+
+        pid: PIDField
+
 
 @dataclasses.dataclass
 class InvenioModel:
